@@ -32,6 +32,16 @@ egaki --help # NEVER pipe to head/tail, read the full output
 For subcommand details: `egaki <command> --help` (e.g. `egaki image --help`,
 `egaki video --help`, `egaki login --help`)
 
+## Speech language
+
+Use Cartesia `sonic-3.6` for TTS. It is the `egaki speech` default; `sonic-3.5` and `sonic-3` are older.
+
+With Cartesia or ElevenLabs, set `egaki speech --language` from the input text,
+not the voice. Pass `--language en` for English text, even with a voice cloned
+from Italian. Do not re-clone just to change the text language.
+
+With `egaki voice clone` on Cartesia, match `--language` to the source recording instead.
+
 ## Auth options
 
 Two authentication modes:

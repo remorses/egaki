@@ -398,7 +398,7 @@ egaki demucs song.mp3 --stems vocals -o stems/
 egaki voice clone stems/song-vocals.mp3 --name "Singer" --json
 
 # 3. Generate TTS with the cloned voice
-egaki speech "Your text here." --voice <voice-id> -m sonic-3.5 -o output.mp3
+egaki speech "Your text here." --voice <voice-id> -m sonic-3.6 -o output.mp3
 
 # 4. Transcribe audio to get word timestamps
 egaki transcribe recording.mp3 -m whisper-1
@@ -1418,6 +1418,8 @@ egaki demucs song.mp3 --stems vocals,other -o stems/
 
 ### Voice cloning
 
+For Cartesia, set `--language` to the language spoken in the recording.
+
 ```bash
 # Cartesia (default, instant, free, up to 10s)
 egaki voice clone stems/vocals.mp3 --name "my-voice" --language en --json
@@ -1449,15 +1451,22 @@ to keep your own pacing.
 
 ### TTS generation
 
+Cartesia **`sonic-3.6`** is the default and recommended model. `sonic-3.5` and
+`sonic-3` are still available as older options.
+
+For Cartesia and ElevenLabs, set `--language` to the language of the input text,
+not the voice. Use `--language en` for English text, even if the voice was
+cloned from Italian. The voice can still retain its original accent.
+
 ```bash
-egaki speech "Your text here." --voice <voice-id> --model sonic-3.5 -o public/voice.mp3
+egaki speech "Your text here." --voice <voice-id> --model sonic-3.6 --language en -o public/voice.mp3
 ```
 
 **Speed control**: Cartesia supports `--speed 0.6` to `1.5`. Default is 1.0.
 
 ### Inserting pauses
 
-**Cartesia (sonic-3.5):** Use SSML `<break>` tags.
+**Cartesia (sonic-3.6):** Use SSML `<break>` tags.
 
 ```
 Playwriter lets you control Chrome from code. <break time="400ms"/> Install the extension.

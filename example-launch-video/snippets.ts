@@ -26,7 +26,7 @@ export const ANATOMY_SNIPPET = `# Hero duration=8beats
 
 <GeneratedSpeech
   text="Ship your launch video today."
-  model="sonic-3"
+  model="sonic-3.6"
   voice="marketing-voice"
 />
 

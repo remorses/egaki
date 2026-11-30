@@ -56,9 +56,9 @@ export interface SpeechProvider {
 
 /** Speech model IDs from the catalog. Accepts arbitrary strings too. */
 export type SpeechModelId =
+  | 'sonic-3.6' | 'sonic-preview' | 'sonic-3.5' | 'sonic-3'
   | 'tts-1' | 'tts-1-hd' | 'gpt-4o-mini-tts'
-  | 'eleven_v3' | 'eleven_multilingual_v2' | 'eleven_flash_v2_5' | 'eleven_turbo_v2_5'
-  | 'sonic-3.5' | 'sonic-3'
+  | 'eleven_v4' | 'eleven_v4_turbo' | 'eleven_v3' | 'eleven_multilingual_v2' | 'eleven_flash_v2_5' | 'eleven_turbo_v2_5'
   | (string & {})
 
 /** Built-in voice presets across providers. Accepts arbitrary strings too. */
@@ -74,7 +74,7 @@ export type AudioOutputFormat = 'mp3' | 'opus' | 'aac' | 'flac' | 'wav' | 'pcm' 
 export interface GenerateSpeechOptions {
   /** The text to convert to speech. */
   text: string
-  /** Speech model ID. Defaults to DEFAULT_SPEECH_MODEL ('tts-1') if omitted. */
+  /** Speech model ID. Defaults to DEFAULT_SPEECH_MODEL ('sonic-3.6') if omitted. */
   model?: SpeechModelId
   /** Voice ID or name (provider-specific). */
   voice?: SpeechVoice

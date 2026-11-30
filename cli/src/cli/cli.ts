@@ -849,15 +849,15 @@ cli
     'speech [text]',
     dedent`
       Generate speech audio from text using AI text-to-speech models.
-      Supports OpenAI (tts-1, tts-1-hd, gpt-4o-mini-tts), ElevenLabs
-      (eleven_v3, eleven_multilingual_v2, eleven_flash_v2_5), and Cartesia
-      (sonic-3.5, sonic-3). Uses your provider API key directly (egaki
-      subscription does not cover speech yet).
+      Supports Cartesia (sonic-3.6, the default and recommended model;
+      sonic-preview, sonic-3.5, sonic-3), OpenAI (tts-1, tts-1-hd, gpt-4o-mini-tts), and ElevenLabs
+      (eleven_v4, eleven_v4_turbo, eleven_v3, eleven_multilingual_v2, eleven_flash_v2_5). Uses your
+      provider API key directly (egaki subscription does not cover speech yet).
     `,
   )
   .option(
     '-m, --model [model]',
-    z.string().describe('Speech model ID. If omitted, shows an interactive picker (or uses default in non-TTY mode)'),
+    z.string().describe('Speech model ID. If omitted, shows an interactive picker (or uses sonic-3.6 in non-TTY mode)'),
   )
   .option(
     '-o, --output [path]',
@@ -894,7 +894,7 @@ cli
     '--language [lang]',
     z
       .string()
-      .describe('ISO 639-1 language code (e.g. en, es, fr). ElevenLabs and Cartesia'),
+      .describe('Language of the input text, not the voice. Use an ISO 639-1 code, such as en for English text. ElevenLabs and Cartesia only.'),
   )
   .option(
     '--stdin',
@@ -918,8 +918,8 @@ cli
   .example('egaki speech "Hello world" -m eleven_v3 --voice 21m00Tcm4TlvDq8ikWAM')
   .example('# Read text from stdin')
   .example('cat script.txt | egaki speech --stdin -o narration.mp3')
-  .example('# Cartesia Sonic 3.5 with a voice ID')
-  .example('egaki speech "Hello world" -m sonic-3.5 --voice f786b574-daa5-4673-aa0c-cbe3e8534c02')
+  .example('# Generate English speech with a Cartesia voice')
+  .example('egaki speech "Hello world" -m sonic-3.6 --voice f786b574-daa5-4673-aa0c-cbe3e8534c02 --language en')
   .example('# Pipe audio to another tool')
   .example('egaki speech "test" --stdout | ffplay -nodisp -autoexit -')
   .action(async (text = '', options) => {
@@ -1406,7 +1406,7 @@ cli
          No silence padding at start or end.
       4. Match energy to intent: the clone mimics the tone and pacing of the
          source clip. Use an energetic clip for energetic output.
-       5. Speak in the target language. Use --language for Cartesia clones.
+      5. For Cartesia, set \`--language\` to the language spoken in the audio clip.
 
       Cartesia: up to 10s of audio, instant, free. Good for short clean clips.
       ElevenLabs: 1-3 min recommended, has --remove-background-noise option.
@@ -1429,7 +1429,7 @@ cli
     '--language [lang]',
     z
       .string()
-      .describe('Cartesia only: ISO 639-1 language code (default: en). E.g. en, es, fr, de, ja'),
+      .describe('Language spoken in the source audio (ISO 639-1, default: en). Cartesia only.'),
   )
   .option(
     '--description [text]',

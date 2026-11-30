@@ -20,7 +20,7 @@ import {
 
 export { type SpeechModelEntry }
 
-export const DEFAULT_SPEECH_MODEL = 'tts-1'
+export const DEFAULT_SPEECH_MODEL = 'sonic-3.6'
 
 // ─── provider factory map ────────────────────────────────────────────────────
 

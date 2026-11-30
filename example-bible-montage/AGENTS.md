@@ -111,7 +111,7 @@ displays single words in rapid succession on black.
 
 **Step 1: Generate narration audio.**
 
-Use `egaki speech` or the `GeneratedSpeech` server component. Cartesia `sonic-3.5`
+Use `egaki speech` or the `GeneratedSpeech` server component. Cartesia `sonic-3.6`
 provides word-level timestamps automatically (cached in
 `public/generated/audio/timestamps/`).
 

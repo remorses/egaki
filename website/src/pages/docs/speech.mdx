@@ -12,6 +12,8 @@ egaki handles text-to-speech, voice cloning, audio stem separation, and BPM dete
 
 ## Text-to-speech
 
+Without `-m`, egaki uses Cartesia **`sonic-3.6`**, the recommended model:
+
 ```bash
 egaki speech "Hello, this is a test." -o hello.mp3
 ```
@@ -20,7 +22,7 @@ Specify a **model** and **voice**:
 
 ```bash
 egaki speech "Welcome to the future of video." \
-  --model sonic-3.5 \
+  --model sonic-3.6 \
   --voice <voice-id> \
   -o narration.mp3
 ```
@@ -45,9 +47,9 @@ egaki speech "Speak faster." --speed 1.3 -o fast.mp3
 
 | Provider | Models | Notes |
 |---|---|---|
+| Cartesia | `sonic-3.6` (default), `sonic-preview` (beta), `sonic-3.5`, `sonic-3` | Recommended. Best quality, speed control |
 | OpenAI | `tts-1`, `tts-1-hd` | Standard quality |
-| Cartesia | `sonic-3.5`, `sonic-3` | Best quality, speed control |
-| ElevenLabs | `eleven_v3`, `eleven_multilingual_v2`, `eleven_flash_v2_5` | Multilingual |
+| ElevenLabs | `eleven_v4`, `eleven_v4_turbo`, `eleven_v3`, `eleven_multilingual_v2`, `eleven_flash_v2_5` | Multilingual |
 
 ## Voice cloning
 
@@ -69,7 +71,7 @@ egaki demucs song.mp3 --stems vocals -o stems/
 egaki voice clone stems/song-vocals.mp3 --name "singer" --json
 
 # 3. Generate speech with the cloned voice
-egaki speech "Your text here." --voice <voice-id> -m sonic-3.5 -o output.mp3
+egaki speech "Your text here." --voice <voice-id> -m sonic-3.6 -o output.mp3
 ```
 
 ### Providers
