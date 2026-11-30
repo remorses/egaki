@@ -14,7 +14,7 @@ export async function HeroScene() {
         <GeneratedImage
           prompt="a magical forest with glowing mushrooms and fireflies, fantasy art style"
           seed={99}
-          model="imagen-4.0-generate-001"
+          model="flux-2-pro"
           style={{ width: '80%', margin: 'auto', borderRadius: 16, objectFit: 'cover' }}
         />
       </Opacity>

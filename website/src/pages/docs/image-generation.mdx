@@ -19,7 +19,7 @@ egaki image "cinematic mountain village at sunrise" -o village.png
 Specify a **model** with `-m`:
 
 ```bash
-egaki image "isometric floating city, detailed, soft colors" -m imagen-4.0-generate-001 -o city.png
+egaki image "isometric floating city, detailed, soft colors" -m gemini-nano-banana-2.1 -o city.png
 ```
 
 ## Edit an existing image
@@ -71,7 +71,7 @@ Models that support `--seed` produce the same image for the same seed:
 
 ```bash
 egaki image "studio product shot of a ceramic mug" \
-  -m imagen-4.0-generate-001 \
+  -m flux-2-pro \
   --seed 42 \
   -o mug.png
 ```
@@ -87,7 +87,7 @@ egaki image "flat icon of a fox" --stdout | magick - -resize 512x512 fox-icon.pn
 ## JSON output for automation
 
 ```bash
-egaki image "futuristic sneaker concept" -m gpt-image-1.5 --json -o sneaker.png
+egaki image "futuristic sneaker concept" -m gpt-image-2.6-flare --json -o sneaker.png
 ```
 
 Prints a JSON object with the output path and metadata.
@@ -96,12 +96,13 @@ Prints a JSON object with the output path and metadata.
 
 | Model ID | Best for |
 |---|---|
-| `imagen-4.0-ultra-generate-001` | High-quality with seed + ratio |
-| `gemini-3.1-flash-image-preview` | Fast, cheap text+image edits |
-| `nano-banana-pro-preview` | Highest fidelity Google output |
-| `gpt-image-1.5` | Strong editing and inpainting |
+| `gemini-nano-banana-2.1` | Newest Google model, low price |
+| `gemini-3.1-flash-image` | Fast, cheap text+image edits |
+| `gemini-3-pro-image` | Highest fidelity Google output (default) |
+| `gpt-image-2.6-sunburst` | Best OpenAI model, precise edits close to the reference |
+| `gpt-image-2.6-flare` | Fast OpenAI generation and everyday edits |
 | `fal-ai/flux/schnell` | Very fast low-cost batches |
-| `grok-imagine-image-quality` | xAI high quality with 2K output |
+| `grok-imagine-image-2.0` | xAI with 2K output |
 | `recraft-v4` | Design-focused generation |
 
 <Aside>
@@ -112,7 +113,7 @@ Run `egaki models --type image` to see all available image models with pricing.
 
 ## Feature support by model family
 
-- **Imagen** (`imagen-*`): `--seed`, `--aspect-ratio`, `--input`, `--mask`, `-n`
+- **Vertex Imagen** (`vertex/imagen-*`): `--seed`, `--aspect-ratio`, `--input`, `--mask`, `-n`
 - **Gemini**: `--input`, `--aspect-ratio`, `--image-size`; usually no `--seed`
 - **OpenAI**: strong editing and inpainting; size controls are model-specific
 - **BFL** (`flux-*`): Kontext/Pro variants via AI Gateway subscription

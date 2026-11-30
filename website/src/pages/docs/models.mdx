@@ -35,22 +35,18 @@ egaki models --json
 
 | Model ID | Provider | Pricing |
 |---|---|---|
-| `imagen-4.0-generate-001` | Google | $0.04/image |
-| `imagen-4.0-ultra-generate-001` | Google | $0.06/image |
-| `imagen-4.0-fast-generate-001` | Google | $0.02/image |
+| `gemini-3-pro-image` | Google | per-token (default) |
+| `gemini-nano-banana-2.1` | Google | per-token |
+| `gemini-3.1-flash-image` | Google | per-token |
+| `gemini-3.1-flash-lite-image` | Google | per-token |
 | `gemini-2.5-flash-image` | Google | per-token |
-| `gemini-3.1-flash-image-preview` | Google | per-token |
-| `nano-banana-pro-preview` | Google | per-token |
-| `gpt-image-1.5` | OpenAI | ~$0.034/image |
 | `gpt-image-2` | OpenAI | ~$0.053/image |
 | `gpt-image-2.5-flare` | OpenAI | ~$0.053/image |
 | `gpt-image-2.5-sunburst` | OpenAI | ~$0.053/image (usually more) |
 | `gpt-image-2.6-flare` | OpenAI | ~$0.053/image |
 | `gpt-image-2.6-sunburst` | OpenAI | ~$0.053/image (usually more) |
-| `dall-e-3` | OpenAI | $0.04-0.12/image |
 | `grok-imagine-image` | xAI | $0.02/image |
 | `grok-imagine-image-2.0` | xAI | $0.04-0.08/image |
-| `grok-imagine-image-quality` | xAI | $0.05/image (retired 2026-11-02, routed to `grok-imagine-image-2.0`) |
 | `flux-kontext-pro` | BFL/Fal | $0.04/image |
 | `recraft-v4` | Recraft | $0.04/image |
 
@@ -62,7 +58,7 @@ egaki models --json
 | `veo-3.1-fast-generate-001` | Google | 4-8s | $0.10-0.35/s |
 | `kling-v2.5-turbo-t2v` | Kling | 5-10s | per-second |
 | `kling-v2.6-i2v` | Kling | 5-10s | per-second |
-| `seedance-v1.5-pro` | Bytedance | 5-10s | per-second |
+| `seedance-2.0` | Bytedance | 4-15s | per-second |
 | `grok-imagine-video` | xAI | 1-15s | $0.05-0.07/s |
 | `grok-imagine-video-1.5` | xAI | 1-15s | $0.08-0.25/s |
 | `grok-imagine-video-1.5-lite` | xAI | 1-15s | $0.02-0.14/s |
@@ -71,10 +67,14 @@ egaki models --json
 
 | Model ID | Provider | Pricing |
 |---|---|---|
-| `tts-1` | OpenAI | $15/M chars |
-| `tts-1-hd` | OpenAI | $30/M chars |
+| `sonic-3.6` (default) | Cartesia | $39/M chars |
+| `sonic-preview` (beta) | Cartesia | $39/M chars |
 | `sonic-3.5` | Cartesia | $39/M chars |
 | `sonic-3` | Cartesia | $39/M chars |
+| `tts-1` | OpenAI | $15/M chars |
+| `tts-1-hd` | OpenAI | $30/M chars |
+| `eleven_v4` | ElevenLabs | $100/M chars |
+| `eleven_v4_turbo` | ElevenLabs | $50/M chars |
 | `eleven_v3` | ElevenLabs | $100/M chars |
 | `eleven_flash_v2_5` | ElevenLabs | $50/M chars |
 
@@ -84,7 +84,7 @@ egaki models --json
 |---|---|---|
 | `whisper-1` | OpenAI | Yes |
 | `ink-whisper` | Cartesia | Yes |
-| `scribe_v1` | ElevenLabs | Yes |
+| `scribe_v3` | ElevenLabs | Yes |
 | `nova-3` | Deepgram | Yes |
 | `whisper-large-v3` | Groq | Yes |
 

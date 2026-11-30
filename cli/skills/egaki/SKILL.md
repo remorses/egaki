@@ -68,9 +68,15 @@ Agents should always pass `-m` explicitly to avoid the interactive picker.
 
 ### Preferred image models
 
-1. **`gpt-image-1`** (or `gpt-image-2` / `chatgpt-image-latest` if available)
-2. **`grok-imagine-image`** (xAI Grok)
-3. **`nano-banana-pro-preview`**
+1. **`gpt-image-2.6-sunburst`**: best OpenAI model. Use it for edits, outpainting and
+   anything that must stay close to an `--input` reference. Slower, costs more per image.
+2. **`gpt-image-2.6-flare`**: fast OpenAI model for plain generation and quick edits.
+3. **`grok-imagine-image`** (xAI Grok)
+4. **`gemini-3-pro-image`** (Nano Banana Pro)
+
+With ChatGPT login (`egaki login --provider chatgpt`) `--mask` is not supported yet;
+describe the area to keep in the prompt instead. Run `egaki models -p openai --type image`
+to check for newer versions.
 
 ### Preferred video models
 

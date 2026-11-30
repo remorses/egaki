@@ -29,17 +29,16 @@ Not all models return word-level timing. These do:
 
 | Model | Provider | Notes |
 |---|---|---|
-| `whisper-1` | OpenAI | Reliable, good accuracy |
+| `whisper-1` | OpenAI | Deprecated, shuts down 2027-02-26 |
 | `ink-whisper` | Cartesia | Cheapest option |
-| `scribe_v1` | ElevenLabs | High accuracy |
+| `scribe_v3` | ElevenLabs | Most accurate, diarization |
 | `nova-3` | Deepgram | Fast |
 | `whisper-large-v3` | Groq | Fast, open weights |
 | `whisper-large-v3-turbo` | Groq | Fastest |
-| `distil-whisper-large-v3-en` | Groq | English only, very fast |
 
 <Aside>
 <Warning>
-`gpt-4o-transcribe` and `gpt-4o-mini-transcribe` do **not** support word timestamps.
+`gpt-transcribe`, `gpt-4o-transcribe` and `gpt-4o-mini-transcribe` do **not** support word timestamps.
 The OpenAI API rejects `verbose_json` for these models.
 </Warning>
 </Aside>
@@ -59,7 +58,7 @@ The typical workflow for adding captions to an egaki video:
 
 ```bash
 # 1. Generate TTS narration
-egaki speech "Your narration text." --voice <id> -m sonic-3.5 -o public/narration.mp3
+egaki speech "Your narration text." --voice <id> -m sonic-3.6 -o public/narration.mp3
 
 # 2. Transcribe to get word timestamps
 egaki transcribe public/narration.mp3 --model whisper-1

@@ -33,8 +33,8 @@ egaki video "a paper boat drifting on a calm lake at sunrise" -o boat.mp4
 
 ```bash
 egaki login --provider chatgpt
-egaki image "a dreamy studio ghibli style bakery at sunrise" -m gpt-image-1.5 -o bakery.png
-egaki image "change the red jacket to a blue jacket" -m gpt-image-1.5 --input portrait.png -o portrait-blue.png
+egaki image "a dreamy studio ghibli style bakery at sunrise" -m gpt-image-2.6-flare -o bakery.png
+egaki image "change the red jacket to a blue jacket" -m gpt-image-2.6-sunburst --input portrait.png -o portrait-blue.png
 ```
 
 ## CLI examples
@@ -43,7 +43,7 @@ egaki image "change the red jacket to a blue jacket" -m gpt-image-1.5 --input po
 
 ```bash
 egaki image "cinematic mountain village at sunrise" -o village.png
-egaki image "isometric floating city, detailed, soft colors" -m imagen-4.0-generate-001
+egaki image "isometric floating city, detailed, soft colors" -m gemini-nano-banana-2.1
 ```
 
 ### Edit with an input image
@@ -51,7 +51,7 @@ egaki image "isometric floating city, detailed, soft colors" -m imagen-4.0-gener
 ```bash
 egaki image "add a red scarf and make it winter" --input portrait.jpg -o portrait-winter.png
 egaki image "turn this into a manga panel" --input https://example.com/photo.jpg -o manga.png
-egaki image "change the red square to a blue square" -m gpt-image-1.5 --input input.png -o output.png
+egaki image "change the red square to a blue square" -m gpt-image-2.6-sunburst --input input.png -o output.png
 ```
 
 ### Inpainting with a mask
@@ -71,7 +71,7 @@ egaki image "minimal logo concepts for a cat cafe" -n 4 -o logo.png
 ```bash
 egaki image "cyberpunk alley at night" --aspect-ratio 16:9
 egaki image "polaroid-style travel photo" --aspect-ratio 4:5
-egaki image "wide landscape matte painting" -m gpt-image-1.5 --aspect-ratio 3:2 -o wide.png
+egaki image "wide landscape matte painting" -m gpt-image-2.6-flare --aspect-ratio 3:2 -o wide.png
 ```
 
 ### Use Google Cloud billing via Vertex AI
@@ -156,10 +156,10 @@ egaki video "looping rain animation" --stdout | ffmpeg -i pipe:0 -vf fps=12 rain
 # Basic text-to-image
 egaki image "a fox wearing armor in a misty forest" -m grok-imagine-image -o fox.png
 
-# High quality + 2K resolution
+# Medium quality + 2K resolution
 egaki image "product photo of a ceramic vase on linen" \
-  -m grok-imagine-image-quality \
-  --quality high \
+  -m grok-imagine-image-2.0 \
+  --quality medium \
   --resolution 2k \
   -o vase.png
 
@@ -270,7 +270,7 @@ egaki models --json
 ```bash
 # Deterministic result (models that support seed)
 egaki image "studio product shot of a ceramic mug" \
-  -m imagen-4.0-generate-001 \
+  -m flux-2-pro \
   --seed 42 \
   -o mug-seed-42.png
 
@@ -285,18 +285,18 @@ egaki image "architectural concept art, brutalist library interior" \
 egaki image "blend style from first image and color palette from second" \
   --input style-reference.jpg \
   --input palette-reference.jpg \
-  -m nano-banana-pro-preview \
+  -m gemini-3-pro-image \
   -o hybrid-style.png
 
 # JSON mode for automation/pipelines
 egaki image "futuristic sneaker concept" \
-  -m gpt-image-1.5 \
+  -m gpt-image-2.6-flare \
   --json \
   -o sneaker.png
 
 # Batch generation with indexed output names
 egaki image "mascot variations, flat vector look" \
-  -m gpt-image-1-mini \
+  -m gpt-image-2.6-flare \
   -n 6 \
   -o mascot.png
 # writes mascot-0.png ... mascot-5.png
@@ -308,10 +308,11 @@ egaki image "mascot variations, flat vector look" \
 
 | Model ID | Best for | Example command |
 | --- | --- | --- |
-| `imagen-4.0-ultra-generate-001` | High-quality prompt-to-image with seed + ratio | `egaki image "luxury perfume ad on marble" -m imagen-4.0-ultra-generate-001 --aspect-ratio 3:4 --seed 7 -o perfume.png` |
-| `gemini-3.1-flash-image-preview` | Fast, cheap text+image edits with wide aspect-ratio support | `egaki image "turn into manga splash page" -m gemini-3.1-flash-image-preview --input portrait.jpg --aspect-ratio 4:1 -o manga-wide.png` |
-| `nano-banana-pro-preview` | Highest-fidelity Google text+image output | `egaki image "fashion editorial, dramatic rim light" -m nano-banana-pro-preview --input model.jpg --image-size 2K -o editorial.png` |
-| `gpt-image-1.5` | OpenAI image generation with strong editing/inpainting | `egaki image "replace background with neon city" -m gpt-image-1.5 --input product.png --mask bg-mask.png -o product-neon.png` |
+| `gemini-nano-banana-2.1` | Newest Google model, good quality at a low price | `egaki image "luxury perfume ad on marble" -m gemini-nano-banana-2.1 --aspect-ratio 3:4 -o perfume.png` |
+| `gemini-3.1-flash-image` | Fast, cheap text+image edits with wide aspect-ratio support | `egaki image "turn into manga splash page" -m gemini-3.1-flash-image --input portrait.jpg --aspect-ratio 4:1 -o manga-wide.png` |
+| `gemini-3-pro-image` | Highest-fidelity Google text+image output (default) | `egaki image "fashion editorial, dramatic rim light" -m gemini-3-pro-image --input model.jpg --image-size 2K -o editorial.png` |
+| `gpt-image-2.6-sunburst` | Best OpenAI model for edits that must stay close to the reference | `egaki image "replace background with neon city" -m gpt-image-2.6-sunburst --input product.png --mask bg-mask.png -o product-neon.png` |
+| `gpt-image-2.6-flare` | Fast OpenAI generation and everyday edits | `egaki image "cozy reading nook, film photo" -m gpt-image-2.6-flare -o nook.png` |
 | `fal-ai/flux/schnell` | Very fast low-cost ideation batches | `egaki image "logo sketch, geometric fox" -m fal-ai/flux/schnell -n 8 -o fox-logo.png` |
 
 ### Video models
@@ -322,12 +323,12 @@ egaki image "mascot variations, flat vector look" \
 | `veo-3.1-fast-generate-001` | Fast Veo with 720p-4K, good for iteration | `egaki video "abstract paint patterns" -m veo-3.1-fast-generate-001 --duration 5 -o paint.mp4` |
 | `vertex/veo-3.1-generate-001` | Same as above, routed through Vertex AI | `egaki video "rainy Tokyo street" -m vertex/veo-3.1-generate-001 --duration 8 -o tokyo.mp4` |
 | `klingai/kling-v2.5-turbo-t2v` | Cheap, fast Kling text-to-video | `egaki video "a paper boat on a pond" -m klingai/kling-v2.5-turbo-t2v --duration 5 -o boat.mp4` |
-| `bytedance/seedance-v1.5-pro` | Bytedance, audio support, three resolutions | `egaki video "timelapse of clouds above mountains" -m bytedance/seedance-v1.5-pro -o clouds.mp4` |
+| `seedance-2.0` | Bytedance, native audio with lip-sync, up to 720p | `egaki video "timelapse of clouds above mountains" -m seedance-2.0 -o clouds.mp4` |
 | `grok-imagine-video` | xAI video with editing, extension, R2V | `egaki video "a dog catching a frisbee" -m grok-imagine-video --duration 5 -o dog.mp4` |
 
 ## Feature support by model family
 
-- **Google Imagen (`imagen-*`)**: supports `--seed`, `--aspect-ratio`, `--input`, `--mask`, `-n`
+- **Vertex Imagen (`vertex/imagen-*`)**: supports `--seed`, `--aspect-ratio`, `--input`, `--mask`, `-n`
 - **Google Gemini image models**: supports `--input`, `--aspect-ratio`, `--image-size`; usually no `--seed`
 - **OpenAI image models**: strong editing and inpainting; size controls are model-specific
 - **BFL image models (`flux-*`)**: Kontext/Pro variants via AI Gateway subscription
@@ -347,7 +348,7 @@ egaki supports **both** authentication modes:
 - **ChatGPT auth:** log in with `egaki login --provider chatgpt` to use the ChatGPT/Codex backend for supported OpenAI image generation and editing flows.
 - **xAI Grok Build auth:** log in with `egaki login --provider xai-oauth` to use your Grok Build subscription for xAI image and video generation.
 - **Egaki subscription:** use one `egaki_...` key to access all supported models without managing keys for each provider.
-- **Google vs Vertex:** bare model IDs (e.g. `imagen-4.0-generate-001`) use Google AI Studio. Prefix with `vertex/` (e.g. `vertex/imagen-4.0-generate-001`) to route through Vertex AI / Google Cloud billing.
+- **Google vs Vertex:** bare model IDs (e.g. `gemini-3-pro-image`) use Google AI Studio. Prefix with `vertex/` (e.g. `vertex/imagen-4.0-generate-001`) to route through Vertex AI / Google Cloud billing.
 
 ```bash
 # Subscribe and get a checkout URL (plans: plus $29/mo, pro $99/mo)
@@ -365,7 +366,7 @@ egaki login --provider vertex --key AIza...
 
 # ChatGPT OAuth for Codex-backed image generation/editing
 egaki login --provider chatgpt
-egaki image "turn this product shot into a clay render" -m gpt-image-1.5 --input product.png -o product-clay.png
+egaki image "turn this product shot into a clay render" -m gpt-image-2.6-sunburst --input product.png -o product-clay.png
 
 # Check subscription usage / cancel
 egaki usage
@@ -1177,7 +1178,7 @@ export async function HeroScene() {
         <GeneratedImage
           prompt="a magical forest with glowing mushrooms"
           seed={99}
-          model="imagen-4.0-generate-001"
+          model="flux-2-pro"
           style={{ width: '80%', margin: 'auto', borderRadius: 16 }}
         />
       </Opacity>
@@ -1346,9 +1347,8 @@ egaki transcribe audio.mp3 --model whisper-1
 ```
 
 **Models with word timestamps**: `whisper-1` (OpenAI), `ink-whisper`
-(Cartesia, cheapest), `scribe_v1` (ElevenLabs), `nova-3` (Deepgram),
-`whisper-large-v3`, `whisper-large-v3-turbo`, `distil-whisper-large-v3-en`
-(Groq, fastest).
+(Cartesia, cheapest), `scribe_v3` (ElevenLabs, most accurate), `nova-3` (Deepgram),
+`whisper-large-v3`, `whisper-large-v3-turbo` (Groq, fastest).
 
 ### Frame delays
 
@@ -1518,7 +1518,7 @@ Transcribe the generated speech to drive typewriter reveals or per-word
 highlights:
 
 ```bash
-egaki transcribe public/generated/audio/hook-*.wav -m scribe_v1 -o words.json
+egaki transcribe public/generated/audio/hook-*.wav -m scribe_v3 -o words.json
 ```
 
 The output `segments` array has `startSecond`/`endSecond` per word. Feed
