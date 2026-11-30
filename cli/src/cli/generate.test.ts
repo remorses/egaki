@@ -36,7 +36,7 @@ describe('generateVideo', () => {
   it('returns Error when using image model as video model', async () => {
     const result = await generateVideo({
       prompt: 'test',
-      model: 'imagen-4.0-generate-001',
+      model: 'gemini-3-pro-image',
     })
     expect(result).toBeInstanceOf(Error)
     expect((result as Error).message).toMatch(/not a video model/)

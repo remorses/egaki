@@ -18,6 +18,7 @@
 //   Deepgram:   https://developers.deepgram.com/reference/listen-file
 
 import type { TranscriptionSegment } from './transcription-generate.js'
+import { CARTESIA_API_VERSION } from './cartesia-provider.js'
 
 // ─── shared types ────────────────────────────────────────────────────────────
 
@@ -87,12 +88,14 @@ function buildAudioFormData(audio: Uint8Array, modelId: string): { formData: For
 // POST https://api.openai.com/v1/audio/transcriptions
 // Multipart form: file, model, response_format, timestamp_granularities[], language
 //
-// gpt-4o-transcribe and gpt-4o-mini-transcribe only support response_format=json
+// gpt-transcribe and gpt-4o-*-transcribe only support response_format=json
 // (NOT verbose_json). Word timestamps require verbose_json, so these models
 // cannot return word-level timestamps. This is an OpenAI API limitation, not ours.
 // whisper-1 supports verbose_json and returns word timestamps.
+// gpt-transcribe takes `languages[]` instead of `language`.
+// Docs: https://developers.openai.com/api/docs/guides/speech-to-text
 
-const GPT4O_TRANSCRIBE_MODELS = ['gpt-4o-transcribe', 'gpt-4o-mini-transcribe']
+const JSON_ONLY_TRANSCRIBE_MODELS = ['gpt-transcribe', 'gpt-4o-transcribe', 'gpt-4o-mini-transcribe']
 
 interface OpenAITranscriptionResponse {
   text: string
@@ -112,15 +115,13 @@ export function createOpenAITranscriptionProvider(): TranscriptionProvider {
 
       const { formData } = buildAudioFormData(options.audio, options.modelId)
 
-      // gpt-4o-transcribe models only support "json" format;
-      // whisper-1 supports "verbose_json" which enables word timestamps.
-      const isGpt4oTranscribe = GPT4O_TRANSCRIBE_MODELS.includes(options.modelId)
-      formData.append('response_format', isGpt4oTranscribe ? 'json' : 'verbose_json')
-      if (!isGpt4oTranscribe) {
+      const jsonOnly = JSON_ONLY_TRANSCRIBE_MODELS.includes(options.modelId)
+      formData.append('response_format', jsonOnly ? 'json' : 'verbose_json')
+      if (!jsonOnly) {
         formData.append('timestamp_granularities[]', 'word')
       }
       if (options.language) {
-        formData.append('language', options.language)
+        formData.append(options.modelId === 'gpt-transcribe' ? 'languages[]' : 'language', options.language)
       }
 
       const response = await fetch('https://api.openai.com/v1/audio/transcriptions', {
@@ -375,7 +376,6 @@ interface CartesiaSTTResponse {
 }
 
 const CARTESIA_API_BASE = 'https://api.cartesia.ai'
-const CARTESIA_API_VERSION = '2026-03-01'
 
 export function createCartesiaTranscriptionProvider(): TranscriptionProvider {
   return {

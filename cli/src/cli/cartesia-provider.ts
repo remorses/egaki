@@ -20,7 +20,9 @@ import type { SpeechProvider, SpeechProviderOptions, SpeechProviderResult } from
 import type { WordTimestamp } from './transcription-generate.js'
 
 const CARTESIA_API_BASE = 'https://api.cartesia.ai'
-const CARTESIA_API_VERSION = '2026-03-01'
+// Shared by every Cartesia call (TTS, STT, clone, voice change).
+// Versions: https://docs.cartesia.ai/llms.txt (first line of the API section)
+export const CARTESIA_API_VERSION = '2026-08-14'
 
 // Default voice: Katie (en-US Female), recommended for voice agents
 const DEFAULT_VOICE_ID = 'f786b574-daa5-4673-aa0c-cbe3e8534c02'

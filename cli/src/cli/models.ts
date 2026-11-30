@@ -51,7 +51,7 @@ export const IMAGE_MODELS = CATALOG.map((m) => m.id) as [string, ...string[]]
 export const VIDEO_MODELS = VIDEO_CATALOG.map((m) => m.id) as [string, ...string[]]
 
 /**
- * Strip provider prefix from a model ID (e.g. "vertex/imagen-4.0-generate-001" → "imagen-4.0-generate-001").
+ * Strip provider prefix from a model ID (e.g. "vertex/gemini-2.5-flash-image" → "gemini-2.5-flash-image").
  * Provider SDKs expect bare model IDs, but the catalog uses prefixed IDs for routing.
  */
 function stripProviderPrefix(modelId: string): string {
@@ -60,7 +60,7 @@ function stripProviderPrefix(modelId: string): string {
   return modelId.slice(slash + 1)
 }
 
-export const DEFAULT_MODEL = 'nano-banana-pro-preview'
+export const DEFAULT_MODEL = 'gemini-3-pro-image'
 export const DEFAULT_VIDEO_MODEL = 'veo-3.1-fast-generate-001'
 
 export function getModelConfig(modelId: string): Error | AnyModelEntry {

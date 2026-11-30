@@ -84,10 +84,28 @@ const commonInputFormats = ['mp3', 'mp4', 'mpeg', 'mpga', 'm4a', 'wav', 'webm', 
 
 export const TRANSCRIPTION_CATALOG: TranscriptionModelEntry[] = [
   // ── OpenAI ─────────────────────────────────────────────────────────────
+  // whisper-1 and gpt-4o-*-transcribe shut down on 2027-02-26.
+  // https://developers.openai.com/api/docs/deprecations
+  {
+    id: 'gpt-transcribe',
+    name: 'GPT Transcribe',
+    description: 'Latest OpenAI transcription model. Best OpenAI accuracy, no word timestamps (json only).',
+    ...openaiBase,
+    released: '2026-08',
+    cost: { type: 'per-second', perSecond: 0.000075 }, // $0.0045/min
+    features: {
+      wordTimestamps: false,
+      diarization: false,
+      languageDetection: true,
+      languageHint: true,
+      inputFormats: commonInputFormats,
+      maxDurationSec: 0,
+    },
+  },
   {
     id: 'whisper-1',
     name: 'Whisper v1',
-    description: 'OpenAI Whisper large-v2 model. Reliable, supports 57 languages.',
+    description: 'OpenAI Whisper large-v2. Only OpenAI model with word timestamps. Deprecated, shuts down 2027-02-26.',
     ...openaiBase,
     released: '2023-03',
     cost: { type: 'per-second', perSecond: 0.0001 }, // $0.006/min
@@ -103,7 +121,7 @@ export const TRANSCRIPTION_CATALOG: TranscriptionModelEntry[] = [
   {
     id: 'gpt-4o-transcribe',
     name: 'GPT-4o Transcribe',
-    description: 'GPT-4o powered transcription. Better accuracy than Whisper on complex audio. No word timestamps (OpenAI API only supports response_format=json for this model, verbose_json is required for timestamps).',
+    description: 'GPT-4o powered transcription. No word timestamps (json only). Deprecated, use gpt-transcribe.',
     ...openaiBase,
     released: '2025-03',
     cost: { type: 'per-second', perSecond: 0.0001 }, // $0.006/min
@@ -121,7 +139,7 @@ export const TRANSCRIPTION_CATALOG: TranscriptionModelEntry[] = [
   {
     id: 'gpt-4o-mini-transcribe',
     name: 'GPT-4o Mini Transcribe',
-    description: 'GPT-4o Mini powered transcription. Cheaper, still better than Whisper. No word timestamps (same OpenAI API limitation as gpt-4o-transcribe).',
+    description: 'GPT-4o Mini powered transcription. No word timestamps (json only). Deprecated, use gpt-transcribe.',
     ...openaiBase,
     released: '2025-03',
     cost: { type: 'per-second', perSecond: 0.00005 }, // $0.003/min
@@ -137,13 +155,30 @@ export const TRANSCRIPTION_CATALOG: TranscriptionModelEntry[] = [
   },
 
   // ── ElevenLabs ─────────────────────────────────────────────────────────
+  // Every Scribe model: $0.20 per hour of batch audio. https://elevenlabs.io/docs/changelog
   {
-    id: 'scribe_v1',
-    name: 'ElevenLabs Scribe v1',
-    description: 'ElevenLabs speech-to-text with word-level timestamps and speaker diarization.',
+    id: 'scribe_v3',
+    name: 'ElevenLabs Scribe v3',
+    description: 'Latest ElevenLabs speech-to-text. Most accurate, word timestamps, diarization up to 32 speakers.',
     ...elevenlabsBase,
-    released: '2024-12',
-    cost: { type: 'per-second', perSecond: 0.0001 },
+    released: '2026-11',
+    cost: { type: 'per-second', perSecond: 0.0000556 },
+    features: {
+      wordTimestamps: true,
+      diarization: true,
+      languageDetection: true,
+      languageHint: true,
+      inputFormats: commonInputFormats,
+      maxDurationSec: 0,
+    },
+  },
+  {
+    id: 'scribe_v2',
+    name: 'ElevenLabs Scribe v2',
+    description: 'Previous ElevenLabs speech-to-text with word timestamps and diarization.',
+    ...elevenlabsBase,
+    released: '2026-01',
+    cost: { type: 'per-second', perSecond: 0.0000556 },
     features: {
       wordTimestamps: true,
       diarization: true,
@@ -201,22 +236,6 @@ export const TRANSCRIPTION_CATALOG: TranscriptionModelEntry[] = [
       diarization: false,
       languageDetection: true,
       languageHint: true,
-      inputFormats: commonInputFormats,
-      maxDurationSec: 7200,
-    },
-  },
-  {
-    id: 'distil-whisper-large-v3-en',
-    name: 'Distil Whisper Large v3 EN (Groq)',
-    description: 'Distilled English-only Whisper on Groq. Cheapest option, English only.',
-    ...groqBase,
-    released: '2024-01',
-    cost: { type: 'per-second', perSecond: 0.000000333 }, // $0.00002/min
-    features: {
-      wordTimestamps: true,
-      diarization: false,
-      languageDetection: false,
-      languageHint: false,
       inputFormats: commonInputFormats,
       maxDurationSec: 7200,
     },

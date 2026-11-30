@@ -497,7 +497,7 @@ cli
   .example('# Generate a simple image')
   .example('egaki image "a sunset over mars"')
   .example('# Use a specific model with aspect ratio')
-  .example('egaki image "cyberpunk city at night" -m imagen-4.0-ultra-generate-001 --aspect-ratio 16:9')
+  .example('egaki image "cyberpunk city at night" -m gemini-3-pro-image --aspect-ratio 16:9')
   .example('# Edit an existing image')
   .example('egaki image "add a wizard hat to the cat" --input cat.jpg -o cat-wizard.png')
   .example('# Edit an image from a URL')
@@ -981,9 +981,9 @@ cli
     'transcribe [audio]',
     dedent`
       Transcribe audio to text using AI speech-to-text models.
-      Supports OpenAI (whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe),
-      ElevenLabs (scribe_v1), Deepgram (nova-3), Groq (whisper-large-v3,
-      whisper-large-v3-turbo, distil-whisper-large-v3-en), and Cartesia
+      Supports OpenAI (whisper-1, gpt-transcribe, gpt-4o-transcribe, gpt-4o-mini-transcribe),
+      ElevenLabs (scribe_v3, scribe_v2), Deepgram (nova-3), Groq (whisper-large-v3,
+      whisper-large-v3-turbo), and Cartesia
       (ink-whisper). Outputs JSON with text, timestamps, language, and duration.
     `,
   )
@@ -1014,7 +1014,7 @@ cli
   .example('# Transcribe an audio file with default model')
   .example('egaki transcribe recording.mp3')
   .example('# Use a specific model')
-  .example('egaki transcribe interview.wav -m gpt-4o-transcribe')
+  .example('egaki transcribe interview.wav -m scribe_v3')
   .example('# Groq for fast, cheap transcription')
   .example('egaki transcribe podcast.mp3 -m whisper-large-v3')
   .example('# Get plain text only')
@@ -1933,24 +1933,19 @@ function stableStringify(value: PrintableValue): string | undefined {
 
 /** Curated image models shown in the interactive picker, ordered by recommendation. */
 const FEATURED_IMAGE_MODELS = [
-  'imagen-4.0-generate-001',
-  'imagen-4.0-ultra-generate-001',
-  'imagen-4.0-fast-generate-001',
-  'gemini-2.5-flash-image',
-  'gemini-3.1-flash-image-preview',
-  'nano-banana-pro-preview',
+  'gemini-3-pro-image',
+  'gemini-nano-banana-2.1',
+  'gemini-3.1-flash-image',
+  'gemini-3.1-flash-lite-image',
   'gpt-image-2.6-sunburst',
   'gpt-image-2.6-flare',
   'gpt-image-2.5-sunburst',
   'gpt-image-2.5-flare',
   'gpt-image-2',
-  'gpt-image-1.5',
-  'chatgpt-image-latest',
   'flux-kontext-pro',
   'flux-kontext-max',
   'flux-pro-1.1-ultra',
   'recraft-v4',
-  'dall-e-3',
   'grok-imagine-image-2.0',
 ]
 

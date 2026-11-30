@@ -25,10 +25,10 @@ import {
 
 /** Transcription model IDs from the catalog. Accepts arbitrary strings too. */
 export type TranscriptionModelId =
-  | 'whisper-1' | 'gpt-4o-transcribe' | 'gpt-4o-mini-transcribe'
-  | 'scribe_v1'
+  | 'gpt-transcribe' | 'whisper-1' | 'gpt-4o-transcribe' | 'gpt-4o-mini-transcribe'
+  | 'scribe_v3' | 'scribe_v2'
   | 'nova-3'
-  | 'whisper-large-v3' | 'whisper-large-v3-turbo' | 'distil-whisper-large-v3-en'
+  | 'whisper-large-v3' | 'whisper-large-v3-turbo'
   | 'ink-whisper'
   | (string & {})
 

@@ -11,6 +11,7 @@
 //   Instant voice clone (IVC), 1-3 min recommended.
 //   Docs: https://elevenlabs.io/docs/api-reference/voices/ivc/create
 import { injectCredentialsToEnv } from './credentials.js'
+import { CARTESIA_API_VERSION } from './cartesia-provider.js'
 
 // ─── types ──────────────────────────────────────────────────────────────────
 
@@ -86,7 +87,6 @@ export function mimeTypeFromFilename(filename?: string): string {
 // ─── Cartesia clone ─────────────────────────────────────────────────────────
 
 const CARTESIA_API_BASE = 'https://api.cartesia.ai'
-const CARTESIA_API_VERSION = '2026-03-01'
 
 async function cloneVoiceCartesia(opts: CloneVoiceOptions): Promise<Error | CloneVoiceResult> {
   const apiKey = process.env['CARTESIA_API_KEY']

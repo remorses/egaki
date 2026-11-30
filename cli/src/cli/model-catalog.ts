@@ -323,65 +323,50 @@ const fluxAspectRatios = ['1:1', '3:4', '4:3', '9:16', '16:9', '9:21', '21:9']
 // ─── catalog ─────────────────────────────────────────────────────────────────
 
 export const CATALOG: ModelEntry[] = [
-  // ── Google: Imagen ─────────────────────────────────────────────────────
-  {
-    id: 'imagen-4.0-generate-001',
-    name: 'Imagen 4',
-    released: '2025-08-15',
-    ...googleImagen,
-    cost: { type: 'per-image', perImage: 0.04 },
-  },
-  {
-    id: 'imagen-4.0-ultra-generate-001',
-    name: 'Imagen 4 Ultra',
-    released: '2025-08-15',
-    ...googleImagen,
-    cost: { type: 'per-image', perImage: 0.06 },
-  },
-  {
-    id: 'imagen-4.0-fast-generate-001',
-    name: 'Imagen 4 Fast',
-    released: '2025-08-15',
-    ...googleImagen,
-    cost: { type: 'per-image', perImage: 0.02 },
-  },
-
   // ── Google: Gemini text+image ──────────────────────────────────────────
-  {
-    id: 'gemini-2.0-flash-exp-image-generation',
-    name: 'Gemini 2.0 Flash (Image)',
-    released: '2025-03',
-    ...googleText,
-    cost: { type: 'per-token', inputPerM: 0.1, outputPerM: 0.4 },
-  },
+  // Gemini API Imagen 4 and *-image-preview models are shut down; the Vercel AI
+  // Gateway (egaki subscription) only routes GA IDs.
+  // Check: https://ai.google.dev/gemini-api/docs/deprecations, GET
+  // generativelanguage.googleapis.com/v1beta/models and ai-gateway.vercel.sh/v1/models
+  // outputPerM = gateway 1K image price / 1120 image tokens (Google bills images as output tokens).
   {
     id: 'gemini-2.5-flash-image',
     name: 'Gemini 2.5 Flash Image',
+    description: 'Original Nano Banana. Shuts down on 2027-03-15, use gemini-3.1-flash-lite-image.',
     released: '2025-08-26',
     ...googleText,
     cost: { type: 'per-token', inputPerM: 0.3, outputPerM: 30 },
   },
   {
-    id: 'gemini-3-pro-image-preview',
-    name: 'Gemini 3 Pro Image',
-    released: '2025-11-20',
-    ...googleText,
-    cost: { type: 'per-token', inputPerM: 1.25, outputPerM: 10 },
-  },
-  {
-    id: 'nano-banana-pro-preview',
-    name: 'Nano Banana Pro',
+    id: 'gemini-3-pro-image',
+    name: 'Gemini 3 Pro Image (Nano Banana Pro)',
     description:
       'Nano Banana Pro — the high-fidelity variant in the Nano Banana line, built on the ' +
       'Gemini Pro backbone. Best for complex scenes requiring maximum quality at the expense ' +
-      'of higher cost and slower speed. Still the best fit for specialized high-fidelity tasks ' +
-      'where Nano Banana 2 trades off some quality for much faster, cheaper generation.',
+      'of higher cost and slower speed.',
     released: '2025-11-20',
     ...googleText,
-    cost: { type: 'per-token', inputPerM: 0.3, outputPerM: 30 },
+    cost: { type: 'per-token', inputPerM: 2, outputPerM: 120 },
   },
   {
-    id: 'gemini-3.1-flash-image-preview',
+    id: 'gemini-nano-banana-2.1',
+    name: 'Nano Banana 2.1',
+    description:
+      'Newest Nano Banana model. Balance of quality, price and speed for generation and editing.',
+    released: '2026-10-06',
+    ...googleText,
+    cost: { type: 'per-token', inputPerM: 1.5, outputPerM: 30 },
+  },
+  {
+    id: 'gemini-3.1-flash-lite-image',
+    name: 'Gemini 3.1 Flash Lite Image (Nano Banana 2 Lite)',
+    description: 'Fastest and cheapest Nano Banana model, for rapid iteration.',
+    released: '2026-06-30',
+    ...googleText,
+    cost: { type: 'per-token', inputPerM: 0.25, outputPerM: 30 },
+  },
+  {
+    id: 'gemini-3.1-flash-image',
     name: 'Gemini 3.1 Flash Image (Nano Banana 2)',
     description:
       'Nano Banana 2 — high-efficiency successor in the Nano Banana line. Targets Pro-like ' +
@@ -402,7 +387,7 @@ export const CATALOG: ModelEntry[] = [
         '1:8',
       ],
     },
-    cost: { type: 'per-token', inputPerM: 0.5, outputPerM: 3.0 },
+    cost: { type: 'per-token', inputPerM: 0.5, outputPerM: 60 },
   },
 
   // ── Vertex: Imagen ──────────────────────────────────────────────────────
@@ -799,105 +784,14 @@ export const CATALOG: ModelEntry[] = [
       multipleImages: true,
     },
   },
-  // xAI retires grok-imagine-image-quality on 2026-11-02. After that date, requests to
-  // this slug are served by grok-imagine-image-2.0 with quality 'low'.
-  {
-    id: 'grok-imagine-image-quality',
-    name: 'Grok Imagine Image Quality',
-    released: '2026-04',
-    ...xaiImage,
-    cost: { type: 'per-image', perImage: 0.05 },
-    features: {
-      editing: true,
-      inpainting: false,
-      aspectRatios: ['1:1', '3:4', '4:3', '9:16', '16:9'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
 
   // ── OpenAI ─────────────────────────────────────────────────────────────
-  {
-    id: 'dall-e-2',
-    name: 'DALL-E 2',
-    released: '2022-11-03',
-    ...openaiImage,
-    cost: { type: 'per-image', perImage: 0.02 },
-    features: {
-      editing: true,
-      inpainting: true,
-      aspectRatios: [],
-      sizes: ['256x256', '512x512', '1024x1024'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
-  {
-    id: 'dall-e-3',
-    name: 'DALL-E 3',
-    released: '2023-10-03',
-    ...openaiImage,
-    cost: { type: 'per-image', perImage: 0.04 },
-    features: {
-      editing: false,
-      inpainting: false,
-      aspectRatios: [],
-      sizes: ['1024x1024', '1792x1024', '1024x1792'],
-      seed: false,
-      multipleImages: false,
-    },
-  },
-  {
-    id: 'gpt-image-1',
-    name: 'GPT Image 1',
-    released: '2025-04-23',
-    ...openaiImage,
-    cost: { type: 'per-image', perImage: 0.04 },
-    features: {
-      editing: true,
-      inpainting: true,
-      aspectRatios: [],
-      sizes: ['1024x1024', '1536x1024', '1024x1536'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
-  {
-    id: 'gpt-image-1-mini',
-    name: 'GPT Image 1 Mini',
-    released: '2025-10-06',
-    ...openaiImage,
-    cost: { type: 'per-image', perImage: 0.009 },
-    features: {
-      editing: true,
-      inpainting: true,
-      aspectRatios: [],
-      sizes: ['1024x1024', '1536x1024', '1024x1536'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
-  {
-    id: 'gpt-image-1.5',
-    name: 'GPT Image 1.5',
-    released: '2025-12-16',
-    ...openaiImage,
-    cost: { type: 'per-image', perImage: 0.034 },
-    features: {
-      editing: true,
-      inpainting: true,
-      aspectRatios: [],
-      sizes: ['1024x1024', '1536x1024', '1024x1536'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
   {
     id: 'gpt-image-2',
     name: 'GPT Image 2',
     description:
-      'State-of-the-art image generation model with token-based pricing. ' +
-      'Cost varies by quality and size; $0.053 is the medium-quality 1024×1024 estimate.',
+      'Token-based pricing; $0.053 is the medium-quality 1024×1024 estimate. ' +
+      'Deprecated, shuts down 2027-02-10, use gpt-image-2.6-flare or gpt-image-2.6-sunburst.',
     released: '2026-04-21',
     ...openaiImage,
     // Token-based pricing: $30/1M output image tokens. Medium quality 1024×1024 ≈ $0.053.
@@ -979,25 +873,6 @@ export const CATALOG: ModelEntry[] = [
       'actual cost is usually higher because it spends more tokens per image.',
     released: '2026-11-04',
     ...openaiImage25,
-    cost: { type: 'per-image', perImage: 0.053 },
-    features: {
-      editing: true,
-      inpainting: true,
-      aspectRatios: [],
-      sizes: ['1024x1024', '1536x1024', '1024x1536'],
-      seed: false,
-      multipleImages: true,
-    },
-  },
-  {
-    id: 'chatgpt-image-latest',
-    name: 'ChatGPT Image',
-    description:
-      'Rolling-latest alias that tracks the newest ChatGPT image model. Currently points ' +
-      'to gpt-image-2. Pricing may shift when the alias retargets to a newer model.',
-    released: '2026-01',
-    ...openaiImage,
-    // Matches gpt-image-2 medium quality 1024×1024 estimate.
     cost: { type: 'per-image', perImage: 0.053 },
     features: {
       editing: true,
@@ -1595,60 +1470,6 @@ export const VIDEO_CATALOG: VideoModelEntry[] = [
       multipleVideos: true,
     },
   },
-  {
-    id: 'veo-3.0-generate-001',
-    name: 'Veo 3.0',
-    provider: 'google',
-    strategy: 'video',
-    released: '2025-12',
-    cost: {
-      type: 'per-video-second',
-      defaultDurationSec: 8,
-      tiers: [
-        { resolution: '720p', audio: false, costPerSecond: 0.2 },
-        { resolution: '720p', audio: true, costPerSecond: 0.4 },
-        { resolution: '1080p', audio: false, costPerSecond: 0.2 },
-        { resolution: '1080p', audio: true, costPerSecond: 0.4 },
-      ],
-    },
-    features: {
-      textToVideo: true,
-      imageToVideo: false,
-      capabilities: ['t2v'],
-      aspectRatios: ['16:9', '9:16'],
-      resolutions: ['720p', '1080p'],
-      durationRangeSec: { min: 4, max: 8 },
-      seed: true,
-      multipleVideos: true,
-    },
-  },
-  {
-    id: 'veo-3.0-fast-generate-001',
-    name: 'Veo 3.0 Fast',
-    provider: 'google',
-    strategy: 'video',
-    released: '2025-12',
-    cost: {
-      type: 'per-video-second',
-      defaultDurationSec: 8,
-      tiers: [
-        { resolution: '720p', audio: false, costPerSecond: 0.1 },
-        { resolution: '720p', audio: true, costPerSecond: 0.15 },
-        { resolution: '1080p', audio: false, costPerSecond: 0.1 },
-        { resolution: '1080p', audio: true, costPerSecond: 0.15 },
-      ],
-    },
-    features: {
-      textToVideo: true,
-      imageToVideo: false,
-      capabilities: ['t2v'],
-      aspectRatios: ['16:9', '9:16'],
-      resolutions: ['720p', '1080p'],
-      durationRangeSec: { min: 4, max: 8 },
-      seed: true,
-      multipleVideos: true,
-    },
-  },
   // ── Vertex: Veo ──────────────────────────────────────────────────────
   {
     id: 'vertex/veo-3.1-generate-001',
@@ -2207,36 +2028,6 @@ export const VIDEO_CATALOG: VideoModelEntry[] = [
   },
 
   {
-    id: 'seedance-v1.5-pro',
-    name: 'Seedance v1.5 Pro',
-    description:
-      'V2A native audio-video joint generation. Synchronized audio output for professional video creation.',
-    provider: 'bytedance',
-    strategy: 'video',
-    released: '2025-12',
-    cost: {
-      type: 'per-video-second',
-      defaultDurationSec: 5,
-      tiers: [
-        { resolution: '480p', audio: false, costPerSecond: 0.0121 },
-        { resolution: '480p', audio: true, costPerSecond: 0.0241 },
-        { resolution: '720p', audio: false, costPerSecond: 0.0259 },
-        { resolution: '720p', audio: true, costPerSecond: 0.0518 },
-        { resolution: '1080p', audio: false, costPerSecond: 0.0583 },
-        { resolution: '1080p', audio: true, costPerSecond: 0.1166 },
-      ],
-    },
-    features: {
-      textToVideo: true,
-      imageToVideo: true,
-      capabilities: ['t2v', 'i2v'],
-      aspectRatios: commonVideoRatios,
-      resolutions: ['480p', '720p', '1080p'],
-      seed: false,
-      multipleVideos: false,
-    },
-  },
-  {
     id: 'seedance-v1.0-pro',
     name: 'Seedance v1.0 Pro',
     description:
@@ -2289,63 +2080,6 @@ export const VIDEO_CATALOG: VideoModelEntry[] = [
       seed: false,
       multipleVideos: false,
     },
-  },
-  {
-    id: 'seedance-v1.0-lite-t2v',
-    name: 'Seedance v1.0 Lite T2V',
-    description:
-      'Lightweight text-to-video model. Balances quality and speed with strong semantic understanding.',
-    provider: 'bytedance',
-    strategy: 'video',
-    released: '2025-06',
-    cost: {
-      type: 'per-video-second',
-      defaultDurationSec: 5,
-      tiers: [
-        { resolution: '480p', costPerSecond: 0.0175 },
-        { resolution: '720p', costPerSecond: 0.0371 },
-        { resolution: '1080p', costPerSecond: 0.0881 },
-      ],
-    },
-    features: {
-      textToVideo: true,
-      imageToVideo: false,
-      capabilities: ['t2v'],
-      aspectRatios: commonVideoRatios,
-      resolutions: ['480p', '720p', '1080p'],
-      durationRangeSec: { min: 3, max: 12 },
-      seed: false,
-      multipleVideos: false,
-    },
-  },
-  {
-    id: 'seedance-v1.0-lite-i2v',
-    name: 'Seedance v1.0 Lite I2V',
-    description:
-      'Lightweight image-to-video model. Generates video from image/text with reference image support.',
-    provider: 'bytedance',
-    strategy: 'video',
-    released: '2025-06',
-    cost: {
-      type: 'per-video-second',
-      defaultDurationSec: 5,
-      tiers: [
-        { resolution: '480p', costPerSecond: 0.0175 },
-        { resolution: '720p', costPerSecond: 0.0371 },
-        { resolution: '1080p', costPerSecond: 0.0881 },
-      ],
-    },
-    features: {
-      textToVideo: false,
-      imageToVideo: true,
-      capabilities: ['i2v', 'r2v'],
-      aspectRatios: commonVideoRatios,
-      resolutions: ['480p', '720p', '1080p'],
-      durationRangeSec: { min: 3, max: 12 },
-      seed: false,
-      multipleVideos: false,
-    },
-    providerOptions: bytedanceVideoProviderOptions,
   },
   // ── Fal video models ─────────────────────────────────────────────────
   {

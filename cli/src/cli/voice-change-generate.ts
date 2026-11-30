@@ -11,6 +11,7 @@
 // Cartesia: POST https://api.cartesia.ai/voice-changer/bytes
 //   Docs: https://docs.cartesia.ai/api-reference/voice-changer/bytes
 import { injectCredentialsToEnv } from './credentials.js'
+import { CARTESIA_API_VERSION } from './cartesia-provider.js'
 import { mimeTypeFromFilename } from './clone-generate.js'
 import { ValidationError } from './models.js'
 
@@ -124,7 +125,7 @@ async function changeVoiceCartesia(opts: VoiceChangeOptions): Promise<Error | Vo
   const response = await fetch('https://api.cartesia.ai/voice-changer/bytes', {
     method: 'POST',
     headers: {
-      'Cartesia-Version': '2026-03-01',
+      'Cartesia-Version': CARTESIA_API_VERSION,
       'Authorization': `Bearer ${apiKey}`,
     },
     body: formData,
