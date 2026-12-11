@@ -1,5 +1,6 @@
 ---
 name: midjourney
+repo: remorses/egaki
 description: >
   Generate and edit Midjourney images and videos with the @egaki/midjourney TypeScript SDK, which
   drives midjourney.com through the user's signed-in Chrome via Playwriter (no API key, no CLI).
@@ -15,23 +16,29 @@ Midjourney has no public API. `@egaki/midjourney` calls the website's own API in
 midjourney.com tab of the user's Chrome. Full reference (request shapes, flags, versions):
 
 ```bash
-cat /Users/morse/Documents/GitHub/egaki/midjourney/AGENTS.md
+curl -s https://raw.githubusercontent.com/remorses/egaki/main/midjourney/AGENTS.md # NEVER pipe to head/tail
 ```
+
+Source: https://github.com/remorses/egaki/tree/main/midjourney
 
 ## Requirements
 
 - Chrome with the Playwriter extension enabled, user logged into midjourney.com.
-- Import from the local repo source, run the script with `bun`:
+- Install the SDK (0.2.0 or newer for v9) and run the script with `bun`:
+
+```bash
+bun add @egaki/midjourney
+```
 
 ```ts
-import { Midjourney, getImageUrl, getVideoUrl } from '/Users/morse/Documents/GitHub/egaki/midjourney/src/index.ts'
+import { Midjourney, getImageUrl, getVideoUrl } from '@egaki/midjourney'
 ```
 
 ## Example: generate, upscale to 4K, download
 
 ```ts
 import fs from 'node:fs'
-import { Midjourney, getImageUrl } from '/Users/morse/Documents/GitHub/egaki/midjourney/src/index.ts'
+import { Midjourney, getImageUrl } from '@egaki/midjourney'
 
 const mj = new Midjourney()
 const job = await mj.generate('a red lighthouse on a cliff at sunset, oil painting', { aspectRatio: '3:2' }) // v9

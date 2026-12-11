@@ -1,5 +1,6 @@
 ---
 name: angled-screen
+repo: remorses/egaki
 description: |
   angled-screen turns website or app screenshots into a tilted 3D screen hero image with real
   depth of field, chromatic aberration, fog and film grain. The `@egaki/angled-screen` CLI renders
@@ -21,7 +22,8 @@ npx @egaki/angled-screen --help
 ```
 
 Inside the egaki repo run the local build: `node angled-screen/dist/cli.js` (run `pnpm build` in
-`angled-screen/` first). It needs Chrome with the playwriter extension.
+`angled-screen/` first). It needs Chrome with the playwriter extension. Source:
+https://github.com/remorses/egaki/tree/main/angled-screen
 
 ## Get the screenshot
 
