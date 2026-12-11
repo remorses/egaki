@@ -172,19 +172,31 @@ export interface StorageFile {
 // Generation option types
 // ---------------------------------------------------------------------------
 
-export interface GenerateOptions {
+/** One image of a job's grid: the target of upscale, vary, edit, pan, zoom and animate. */
+export interface JobImage {
+  jobId: string
+  /** Grid index: 0-3, or 0-23 for a v9 draft. */
+  index: number
+}
+
+/** Fields shared by every `/api/submit-jobs` call. */
+export interface SubmitOptions {
   /**
    * Generation speed mode. `"fast"` uses GPU-hours from your plan,
    * `"relax"` is unlimited but queued (Standard+ plans), `"turbo"`
-   * is fastest but costs 2x fast hours. Default: `"fast"`.
+   * is fastest but costs 2x fast hours. The site sends `"fast"` instead of
+   * `"turbo"` for v8 and v9. Default: `"fast"`.
    */
   mode?: 'fast' | 'relax' | 'turbo'
   /** If true, the generation is only visible to you. Requires Pro plan. */
   private?: boolean
+}
+
+export interface GenerateOptions extends SubmitOptions {
   /**
-   * Model version. `"7"` is the latest diffusion model. `"8.1"` is
-   * the HD model. Older versions: `"6.1"`, `"6"`, `"5.2"`.
-   * Omit to use the account's default version.
+   * Model version (`--v`). Default: `"9"`, the latest model and the site
+   * default. `"7"` is used when `characterRef` is set, because `--oref` only
+   * works in v7. Others: `"8.2"`, `"8.1"`, `"6.1"`, `"niji 7"`.
    */
   version?: string
   /**
@@ -211,9 +223,39 @@ export interface GenerateOptions {
   /**
    * Character reference URLs (`--oref`). Maintains consistent character
    * appearance across generations. Provide an image of the character you
-   * want to keep consistent. Any public URL works.
+   * want to keep consistent. Any public URL works. Only v7 supports it.
    */
   characterRef?: string[]
+  /**
+   * Edit reference URLs (`--edit`, max 4). The prompt becomes an edit
+   * instruction for these images ("make the sky red"). Submitted as an
+   * `edit_diffusion` job; v9 edits run on v8.2, like the website.
+   */
+  editRef?: string[]
+  /** HD mode (`--hd`): v8 and v9 render at a 2048 base resolution. */
+  hd?: boolean
+  /**
+   * Draft mode (`--draft`): fast low-res previews. v9 drafts return 24
+   * images at 512px (grid index 0-23). Use `enhance()` on a draft to render it in full.
+   */
+  draft?: boolean
+  /** Thinking mode (`--thinking`, v9 and v8.2): the model reasons about the prompt first. */
+  thinking?: boolean
+  /** Raw style (`--raw`): less Midjourney beautification, more literal. */
+  raw?: boolean
+  /** Quality (`--q`). Range 0.25-5. */
+  quality?: number
+  /** Negative prompt (`--no`), e.g. `"text, watermark"`. */
+  no?: string
+  /** Image prompt weight (`--iw`) for `imagePrompt`. */
+  imageWeight?: number
+  /** Style reference weight (`--sw`, 0-1000) for `styleRef`. */
+  styleWeight?: number
+  /**
+   * Personalization (`--p`). `true` uses your default profile, a string
+   * or array uses profile or moodboard codes.
+   */
+  personalize?: boolean | string | string[]
   /**
    * Stylization amount (`--s`). Controls how strongly MJ applies its own
    * artistic style. Range: 0-1000. Default: 100. Lower values are more
@@ -234,11 +276,22 @@ export interface GenerateOptions {
   chaos?: number
 }
 
-export interface GenerateVideoOptions {
-  /** Generation speed mode. Default: `"fast"`. See {@link GenerateOptions.mode}. */
-  mode?: 'fast' | 'relax' | 'turbo'
-  /** If true, the generation is only visible to you. Requires Pro plan. */
-  private?: boolean
+/** Video flags shared by `generateVideo()`, `animate()` and `extendVideo()`. */
+export interface VideoOptions extends SubmitOptions {
+  /** `--motion`: `"low"` for calm scenes, `"high"` for big camera and subject motion. */
+  motion?: 'low' | 'high'
+  /** `--raw`: follow the prompt more literally. */
+  raw?: boolean
+  /** Videos per job (`--bs`): 1, 2 or 4. Default: 4. */
+  batchSize?: 1 | 2 | 4
+  /**
+   * Output resolution. `"720p"` (HD) costs more GPU time and cannot run in
+   * relax mode. Default: `"480p"`. `extendVideo()` keeps the parent's resolution.
+   */
+  resolution?: '480p' | '720p'
+}
+
+export interface GenerateVideoOptions extends VideoOptions {
   /**
    * Image URL for the starting frame. This is the first frame of the video;
    * Midjourney animates from this image. Any public URL works, or upload
@@ -268,17 +321,64 @@ export interface GenerateVideoOptions {
   aspectRatio?: string
 }
 
-export interface UpscaleOptions {
-  /** Generation speed mode. Default: `"fast"`. */
-  mode?: 'fast' | 'relax' | 'turbo'
-  /** If true, the generation is only visible to you. Requires Pro plan. */
-  private?: boolean
+export interface AnimateOptions extends VideoOptions {
   /**
-   * Upscale algorithm. `"v7_2x_subtle"` preserves the original closely.
-   * `"v7_2x_creative"` adds new detail and may reinterpret parts of the
-   * image. Default: `"v7_2x_subtle"`.
+   * Motion prompt ("waves crash slowly"). Omit to let Midjourney pick the
+   * motion from the parent image prompt (`animateMode: "auto"`).
    */
-  type?: 'v7_2x_subtle' | 'v7_2x_creative' | 'v8r2_2x_subtle' | 'v8r2_2x_creative'
+  prompt?: string
+  /** Image URL for the last frame. */
+  endingFrame?: string
+  /** Seamless loop (`--end loop`). Takes priority over `endingFrame`. */
+  loop?: boolean
+}
+
+export interface ExtendVideoOptions extends Omit<VideoOptions, 'resolution'> {
+  /** Motion prompt for the extension. Omit to reuse the parent prompt. */
+  prompt?: string
+}
+
+/** Upscaler names accepted by `t: "upscale"` in `/api/submit-jobs`. */
+export type UpscaleType =
+  | 'v9_upscale_4x'
+  | 'v8_upscale_4x'
+  | 'v8r2_2x_subtle'
+  | 'v8r2_2x_creative'
+  | 'v8r1_2x_subtle'
+  | 'v8r1_2x_creative'
+  | 'v7_2x_subtle'
+  | 'v7_2x_creative'
+  | 'v6r1_2x_subtle'
+  | 'v6r1_2x_creative'
+  | 'v6_2x_subtle'
+  | 'v6_2x_creative'
+
+export interface UpscaleOptions extends SubmitOptions {
+  /**
+   * Upscaler. Default: picked from the parent job like the website:
+   * v9 jobs get `"v9_upscale_4x"` (4K), v8 jobs `"v8_upscale_4x"`, v7 jobs
+   * `"v7_2x_subtle"`. The 2x `*_creative` upscalers add new detail.
+   */
+  type?: UpscaleType
+}
+
+export interface VaryOptions extends SubmitOptions {
+  /** Strong variation (bigger changes). Default: false (subtle). */
+  strong?: boolean
+  /** Render the variation in HD. Only v8 and v9 jobs support it. Default: false. */
+  hd?: boolean
+}
+
+export interface RerunOptions extends SubmitOptions {
+  /** New prompt for the rerun. Omit to reuse the parent prompt. */
+  prompt?: string
+}
+
+export interface EditOptions extends SubmitOptions {
+  /** Edit instruction, e.g. `"make the sky red"`. */
+  prompt: string
+  /** Render in HD (`--hd`). Default: false. */
+  hd?: boolean
 }
 
 export interface UpscaleImageOptions extends UpscaleOptions {
@@ -301,26 +401,38 @@ export interface UpscaleImageResult {
   upscaleJobId: string
 }
 
-export interface PanOptions {
-  /** Generation speed mode. Default: `"fast"`. */
-  mode?: 'fast' | 'relax' | 'turbo'
-  /** If true, the generation is only visible to you. Requires Pro plan. */
-  private?: boolean
+export interface OutpaintOptions extends SubmitOptions {
+  /**
+   * Prompt for the new area. Default: the parent prompt. For v8 and v9
+   * jobs it is the edit prompt text; the SDK adds the `--ar`, `--edit` and `--v` flags.
+   */
+  newPrompt?: string
+  /** v8 and v9 only: compose and render in HD. Default: false. */
+  hd?: boolean
+}
+
+export interface PanOptions extends OutpaintOptions {
+  direction: keyof typeof PAN_DIRECTION_MAP
   /**
    * How far to extend the image in the pan direction. Range: 0-1.
    * Default: 0.5 (extends by half the image dimension).
    */
   fraction?: number
+}
+
+export interface ReframeOptions extends OutpaintOptions {
+  /** New aspect ratio as `"W:H"`, e.g. `"16:9"`. The image keeps its shape; Midjourney fills the new area. */
+  aspectRatio: string
   /**
-   * Whether to smoothly blend the new content with the original edge.
-   * Default: true. Set false for a hard transition.
+   * Where the image sits on the axis that grows. `"start"` is left or top,
+   * `"end"` is right or bottom. Default: `"center"`. v8 and v9 jobs only.
    */
-  stitch?: boolean
-  /**
-   * Override the prompt for the outpainted region. If omitted, the
-   * original job's prompt is used.
-   */
-  newPrompt?: string
+  align?: ReframeAlign
+}
+
+export interface ZoomOutOptions extends OutpaintOptions {
+  /** How much bigger the new canvas is, above 1 and at most 2. The website offers 1.5 and 2. Default: 1.5. */
+  factor?: number
 }
 
 /** Simplified search result stored in the JSON cache. */
@@ -386,8 +498,9 @@ export function filterByAspectRatio(options: {
  *   Full-res:   `https://cdn.midjourney.com/<id>/0_N.jpeg`  (job detail page)
  *   Thumbnail:  `https://cdn.midjourney.com/<id>/0_N_384_N.webp` (~17KB, 384px wide)
  *   Full webp:  `https://cdn.midjourney.com/<id>/0_N.webp`  (full-res as webp)
+ *   Lossless:   `https://cdn.midjourney.com/<id>/0_N.png`   (the editor uses this)
  *
- * N is the grid index (0-3 for a 4-image grid).
+ * N is the grid index (0-3 for a 4-image grid, 0-23 for a v9 draft).
  */
 export function getImageUrl(jobOrId: MidjourneyJob | string, gridIndex = 0): string {
   const id = typeof jobOrId === 'string' ? jobOrId : jobOrId.id
@@ -448,8 +561,10 @@ export function getVideoThumbnailUrl(jobId: string, gridIndex = 0, width = 640):
 }
 
 // ---------------------------------------------------------------------------
-// Editor frame size
+// Frame sizes and outpaint geometry (ports of the website's editor code)
 // ---------------------------------------------------------------------------
+
+type Size = { width: number; height: number }
 
 function gcd(a: number, b: number): number {
   while (b !== 0) [a, b] = [b, a % b]
@@ -457,31 +572,30 @@ function gcd(a: number, b: number): number {
 }
 
 /**
- * Frame size Midjourney v7 requires for an uploaded image with this aspect
- * ratio. Port of the website's editor function (T8 + U5 + R6 in the bundle):
- * scale the short side to 1024, then pick the 16px grid size under 1.22 MP
- * closest in area and ratio. `/api/submit-jobs` rejects any other frame with
- * "Invalid frame dimensions given for aspect ratio. Should be WxH".
+ * Scale the short side of a W:H ratio to `base`, then pick the 16px grid
+ * size under `maxMegapixels` closest in area and shape. Port of the bundle's
+ * `VR` + `VD` helpers.
  */
-export function midjourneyFrameSize(width: number, height: number): { width: number; height: number } {
-  const divisor = gcd(width, height)
-  const w = width / divisor
-  const h = height / divisor
+function gridFrame(opts: { width: number; height: number; base: number; maxMegapixels: number }): Size {
+  const divisor = gcd(opts.width, opts.height)
+  const w = opts.width / divisor
+  const h = opts.height / divisor
   const ratio = Math.max(w, h) / Math.min(w, h)
-  const long = (Math.floor(1024 * ratio) + 8) & ~15
-  const target = w > h ? { width: long, height: 1024 } : { width: 1024, height: long }
+  const long = (Math.floor(opts.base * ratio) + 8) & ~15
+  const target = w > h ? { width: long, height: opts.base } : { width: opts.base, height: long }
 
   const shape = target.height > target.width ? (a: number, b: number) => a / b : (a: number, b: number) => b / a
   const targetArea = target.width * target.height
   const targetShape = shape(target.width, target.height)
+  const maxArea = opts.maxMegapixels * 1e6
   let best = { width: 1024, height: 1024 }
   let bestScore = Infinity
-  for (let m = 1; m <= 256; m++) {
-    for (let f = 1; f <= 256; f++) {
+  for (let m = 1; m <= MAX_FRAME_SIDE / 16; m++) {
+    for (let f = 1; f <= MAX_FRAME_SIDE / 16; f++) {
       const cw = m * 16
       const ch = f * 16
       const area = cw * ch
-      if (area > 1.22e6) continue
+      if (area > maxArea) continue
       const score = Math.abs(area - targetArea) / 1e6 + Math.abs(shape(cw, ch) - targetShape) * 16
       if (score < bestScore) {
         bestScore = score
@@ -489,22 +603,207 @@ export function midjourneyFrameSize(width: number, height: number): { width: num
       }
     }
   }
+  return best
+}
+
+const MAX_FRAME_SIDE = 4096
+const SD_FRAME = { base: 1024, maxMegapixels: 1.22 }
+const HD_FRAME = { base: 2048, maxMegapixels: 4.88 }
+
+/**
+ * Frame size Midjourney v7 requires for an uploaded image with this aspect
+ * ratio (the website's `qD`): scale the short side to 1024, then pick the
+ * 16px grid size under 1.22 MP. `/api/submit-jobs` rejects any other frame
+ * with "Invalid frame dimensions given for aspect ratio. Should be WxH".
+ */
+export function midjourneyFrameSize(width: number, height: number): Size {
+  const best = gridFrame({ width, height, ...SD_FRAME })
   // the site maps these three near-4:3 results to one size
   const key = `${best.width}x${best.height}`
   if (key === '1328x912' || key === '1312x896' || key === '1328x896') return { width: 1312, height: 912 }
   return best
 }
 
+function isValidEditFrame({ width, height, hd }: Size & { hd: boolean }): boolean {
+  const { base, maxMegapixels } = hd ? HD_FRAME : SD_FRAME
+  const area = width * height
+  return width % 16 === 0 && height % 16 === 0 && Math.max(width, height) <= MAX_FRAME_SIDE && area <= maxMegapixels * 1e6 && area >= base * base
+}
+
+/**
+ * Canvas size for a v8/v9 editor image (the website's `Ehe`). Keeps the size
+ * when it is already valid, otherwise snaps it to the nearest valid frame.
+ */
+export function editFrameSize({ width, height, hd = false }: Size & { hd?: boolean }): Size {
+  const long = Math.max(width, height)
+  const short = Math.min(width, height)
+  if (short <= 0) throw new Error('Frame size must be positive')
+  if (hd && long > short * 4) throw new Error('--hd supports aspect ratios up to 4:1')
+  if (isValidEditFrame({ width, height, hd })) return { width, height }
+  if (hd && isValidEditFrame({ width: width * 2, height: height * 2, hd })) return { width: width * 2, height: height * 2 }
+  const { maxMegapixels } = hd ? HD_FRAME : SD_FRAME
+  if (long * maxMegapixels * 1e6 > MAX_FRAME_SIDE * MAX_FRAME_SIDE * short) {
+    const side = Math.max(16, Math.floor((MAX_FRAME_SIDE * short) / long / 16) * 16)
+    return width >= height ? { width: MAX_FRAME_SIDE, height: side } : { width: side, height: MAX_FRAME_SIDE }
+  }
+  return gridFrame({ width, height, ...(hd ? HD_FRAME : SD_FRAME) })
+}
+
+export type OutpaintOperation =
+  | { kind: 'pan'; direction: keyof typeof PAN_DIRECTION_MAP; fraction: number }
+  | { kind: 'zoom'; factor: number }
+  | { kind: 'reframe'; aspectRatio: string; align: ReframeAlign }
+
+/** Where a reframed image sits in its new canvas, on the axis that grows. */
+export type ReframeAlign = 'start' | 'center' | 'end'
+
+/**
+ * Where the website draws the source image on a bigger transparent canvas
+ * before a v8/v9 pan or zoom (the bundle's `Sje`). The transparent area is
+ * what Midjourney fills in.
+ */
+export function outpaintGeometry(opts: {
+  imageWidth: number
+  imageHeight: number
+  operation: OutpaintOperation
+  hd?: boolean
+}): { frame: Size; image: Size & { x: number; y: number } } {
+  const { imageWidth: w, imageHeight: h, operation: op } = opts
+  if (op.kind === 'reframe') return reframeGeometry({ imageWidth: w, imageHeight: h, aspectRatio: op.aspectRatio, align: op.align, hd: opts.hd })
+  let targetW = w
+  let targetH = h
+  if (op.kind === 'zoom') {
+    if (!(op.factor > 1)) throw new Error('Zoom factor must be greater than 1')
+    targetW = w * op.factor
+    targetH = h * op.factor
+  } else {
+    if (!(op.fraction > 0)) throw new Error('Pan fraction must be greater than 0')
+    if (op.direction === 'left' || op.direction === 'right') targetW = w * (1 + op.fraction)
+    else targetH = h * (1 + op.fraction)
+  }
+  const frame = editFrameSize({ width: Math.round(targetW), height: Math.round(targetH), hd: opts.hd })
+  const scale =
+    op.kind === 'zoom'
+      ? Math.min(frame.width / targetW, frame.height / targetH)
+      : op.direction === 'left' || op.direction === 'right'
+        ? frame.height / h
+        : frame.width / w
+  const width = Math.min(frame.width, Math.round(w * scale))
+  const height = Math.min(frame.height, Math.round(h * scale))
+  let x = Math.round((frame.width - width) / 2)
+  let y = Math.round((frame.height - height) / 2)
+  if (op.kind === 'pan') {
+    if (op.direction === 'left') x = frame.width - width
+    if (op.direction === 'right') x = 0
+    if (op.direction === 'up') y = frame.height - height
+    if (op.direction === 'down') y = 0
+  }
+  return { frame, image: { x, y, width, height } }
+}
+
+/**
+ * Reframe: the canvas gets the new aspect ratio and the image keeps its size
+ * ratio, fitted inside it. Like the website's ratio picker (y4e), the canvas
+ * is the v7 frame for the ratio (`qD`), doubled by `editFrameSize()` in HD.
+ */
+function reframeGeometry(opts: { imageWidth: number; imageHeight: number; aspectRatio: string; align: ReframeAlign; hd?: boolean }) {
+  const match = /^\s*(\d+)\s*:\s*(\d+)\s*$/.exec(opts.aspectRatio)
+  if (!match || Number(match[1]) <= 0 || Number(match[2]) <= 0) throw new Error(`Invalid aspect ratio ${opts.aspectRatio}, expected W:H`)
+  const frame = editFrameSize({ ...midjourneyFrameSize(Number(match[1]), Number(match[2])), hd: opts.hd })
+  const scale = Math.min(frame.width / opts.imageWidth, frame.height / opts.imageHeight)
+  const width = Math.min(frame.width, Math.round(opts.imageWidth * scale))
+  const height = Math.min(frame.height, Math.round(opts.imageHeight * scale))
+  const place = (free: number) => (opts.align === 'start' ? 0 : opts.align === 'end' ? free : Math.round(free / 2))
+  return { frame, image: { x: place(frame.width - width), y: place(frame.height - height), width, height } }
+}
+
 /** Reduce a frame size to the `--ar W:H` value Midjourney expects for it. */
-export function frameAspectRatio(frame: { width: number; height: number }): string {
+export function frameAspectRatio(frame: Size): string {
   const divisor = gcd(frame.width, frame.height)
   return `${frame.width / divisor}:${frame.height / divisor}`
 }
 
-/** Maps direction names to the numeric codes used by /api/submit-jobs. */
+/** Maps direction names to the numeric codes used by `t: "pan"` (the website's `eYr`). */
 export const PAN_DIRECTION_MAP = {
-  up: 0,
+  up: 2,
   right: 1,
-  down: 2,
+  down: 0,
   left: 3,
 } as const
+
+/** `zoomFactor` field of a legacy `t: "outpaint"` zoom: 1.5x is 75, 2x is 50. */
+export function legacyZoomFactor(factor: number): number {
+  return Math.round(50 + (100 - (factor - 1) * 100) / 2)
+}
+
+/** Resolution tier of a video job from its size, used in the extend `videoType`. */
+export function videoResolutionForSize(width: number, height: number): '240' | '480' | '720' {
+  const cells = Math.floor(height / 16) * Math.floor(width / 16)
+  if (cells <= 405) return '240'
+  if (cells <= 1560) return '480'
+  return '720'
+}
+
+// ---------------------------------------------------------------------------
+// Job types and prompt strings
+// ---------------------------------------------------------------------------
+
+/**
+ * Model version of a job from its `job_type` (`"v9_diffusion"` is `"9"`,
+ * `"v8-2_hd_diffusion"` is `"8.2"`). Returns null for unknown types.
+ */
+export function jobModelVersion(jobType: string): string | null {
+  const anime = jobType.includes('_anime')
+  if (jobType.startsWith('v9_')) return '9'
+  if (jobType.startsWith('v8-2_')) return '8.2'
+  if (jobType.startsWith('v8-1_')) return anime ? 'niji 8' : '8.1'
+  if (jobType.startsWith('v8_')) return '8'
+  if (jobType.startsWith('v7_')) return anime ? 'niji 7' : '7'
+  if (jobType.startsWith('vid_')) return 'video 1'
+  return null
+}
+
+/** True for draft jobs (`v9_draft_bs24_diffusion`). Drafts need `enhance()` before upscale. */
+export function isDraftJobType(jobType: string): boolean {
+  return /_draft(_bs\d+)?(_hd)?_diffusion/.test(jobType)
+}
+
+/** The upscaler the website offers for a job type. */
+export function defaultUpscaleType(jobType: string): UpscaleType {
+  if (isDraftJobType(jobType)) throw new Error(`Draft job (${jobType}) cannot be upscaled. Call enhance() first.`)
+  const version = jobModelVersion(jobType)
+  switch (version) {
+    case '9':
+      return 'v9_upscale_4x'
+    case '8.2':
+    case '8.1':
+    case 'niji 8':
+      return 'v8_upscale_4x'
+    case '7':
+    case 'niji 7':
+      return 'v7_2x_subtle'
+    default:
+      throw new Error(`No default upscaler for job type ${jobType}. Pass options.type.`)
+  }
+}
+
+export interface PromptFlag {
+  name: string
+  args: string
+}
+
+/** Split a prompt into its text and `--flag args` parts. */
+export function splitPrompt(prompt: string): { text: string; flags: PromptFlag[] } {
+  const parts = prompt.split(/(?:^|\s+)--(?=[a-zA-Z])/)
+  const text = parts[0]!.trim()
+  const flags = parts.slice(1).map((part) => {
+    const space = part.search(/\s/)
+    return space === -1 ? { name: part.toLowerCase(), args: '' } : { name: part.slice(0, space).toLowerCase(), args: part.slice(space + 1).trim() }
+  })
+  return { text, flags }
+}
+
+/** Join prompt text and flags back into one prompt string. */
+export function joinPrompt(text: string, flags: PromptFlag[]): string {
+  return [text, ...flags.map((f) => (f.args ? `--${f.name} ${f.args}` : `--${f.name}`))].filter(Boolean).join(' ')
+}
