@@ -73,7 +73,7 @@ Actions on one grid image take `{ jobId, index, ...options }`.
 
 | Method | What it does |
 |---|---|
-| `generate(prompt, opts)` | 4-image grid. v9 default. `hd`, `draft`, `thinking`, `raw`, `quality`, `no`, `stylize`, `styleRef`, `personalize`, `editRef` |
+| `generate(prompt, opts)` | 4-image grid. v9 default. `imagePrompt`, `imageWeight`, `hd`, `draft`, `thinking`, `raw`, `quality`, `no`, `stylize`, `styleRef`, `personalize`, `editRef` (v8.2) |
 | `upscale({ jobId, index })` | 4K for v9/v8 jobs, 2x for v7. One image at index 0 |
 | `vary({ jobId, index, strong, hd })` | Subtle or strong variation |
 | `rerun({ jobId, prompt })`, `rerunThinking({ jobId, index })` | Rerun the prompt |
@@ -93,10 +93,18 @@ Videos: `getVideoUrl(jobId, i)` gives the MP4; `downloadImage()` downloads it to
 
 - Every image job returns a **4-image grid**. 5 prompts give 20 images. A v9 `draft` returns 24.
 - Upload local images with `uploadFile()`. Wikimedia and other bot-protected URLs fail.
+- **Prefer `imagePrompt` to make an image based on another one.** It runs on v9, the latest
+  model. `edit()` and `generate({ editRef })` run on the v8.2 edit model, even for v9 images.
+  Raise `imageWeight` (`--iw`) to stay closer to the source:
+
+  ```ts
+  await mj.generate('the same lighthouse at night, stormy sea', { imagePrompt: url, imageWeight: 2 })
+  ```
+
 - `imagePrompt` sets content and layout, `styleRef` sets colors and mood. Name the painter
   style in the prompt too.
 - `characterRef` (`--oref`) only works in v7, so `generate()` switches to v7 for it.
 - Wrap each `generate()` in try/catch. A **softban** (`MidjourneySoftbanError`) rejects one
   prompt: words like "death", "terrified", "tied" trigger it. Rephrase and resubmit only that one.
-- For exact local changes ("make the lighthouse blue") use `edit()` on the image. Midjourney
-  follows image prompts loosely.
+- Use `edit()` only when the image must stay the same except one targeted change ("make the
+  lighthouse blue"). Midjourney follows image prompts loosely, so `imagePrompt` changes more.
